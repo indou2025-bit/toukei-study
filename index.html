@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>統計調査士 学習ナビ｜日本の公的統計・統計調査 第4版</title>
+  <!-- Tailwind CSS の読み込み -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Noto Sans JP) の読み込み -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    // Tailwind カスタムカラーとフォント設定
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#F8F7F4',       // 温かみのあるオフホワイト背景
+              card: '#FFFFFF',     // カード背景
+              navy: '#1B365D',     // メインアクセント：ネイビーブルー
+              navyLight: '#2A4E82',
+              teal: '#0D7377',     // サブアクセント：ティールグリーン
+              tealLight: '#14919B',
+              border: '#E2E0D8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* カスタムスタイルと視認性向上のための調整 */
+    body {
+      background-color: #F8F7F4;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* スムーズなアコーディオン開閉用 */
+    .accordion-content {
+      transition: all 0.25s ease-in-out;
+    }
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F0EB;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-brand-teal selection:text-white pb-24">
+
+  <!-- ヘッダー -->
+  <header class="bg-brand-navy text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-brand-teal flex items-center justify-center font-bold text-lg shadow-inner">
+          統
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">統計調査士 学習ナビ</h1>
+          <p class="text-xs text-slate-300">『日本の公的統計・統計調査 第4版』対応</p>
+        </div>
+      </div>
+
+      <!-- アクションボタン群（ミニテスト・JSONバックアップ） -->
+      <div class="flex items-center gap-2">
+        <button onclick="openQuizModal()" class="bg-brand-teal hover:bg-brand-tealLight active:scale-95 transition text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5">
+          <span>📝</span>
+          <span>今日の要点チェック</span>
+        </button>
+        <button onclick="openBackupModal()" class="bg-white/10 hover:bg-white/20 active:scale-95 transition text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-white/20 flex items-center gap-1" title="JSONデータの保存・復元">
+          <span>💾</span>
+          <span class="hidden sm:inline">バックアップ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテナ -->
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- ダッシュボード（上部サマリー） -->
+    <section class="bg-white rounded-2xl border border-brand-border shadow-sm p-4 sm:p-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        
+        <!-- 1. 全体読了率 -->
+        <div class="bg-brand-bg rounded-xl p-4 border border-brand-border/80">
+          <div class="flex justify-between items-baseline mb-1.5">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">全体の読了率</span>
+            <span id="stat-read-count" class="text-xs font-medium text-slate-600">0 / 0 項目</span>
+          </div>
+          <div class="flex items-baseline gap-1 mb-2">
+            <span id="stat-read-percent" class="text-3xl font-black text-brand-navy">0</span>
+            <span class="text-sm font-bold text-brand-navy">%</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div id="stat-read-bar" class="bg-brand-teal h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 2. 理解度バランス -->
+        <div class="bg-brand-bg rounded-xl p-4 border border-brand-border/80">
+          <div class="flex justify-between items-baseline mb-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">理解度ステータス</span>
+            <span id="stat-mastery-score" class="text-xs font-bold text-brand-teal">習得度 0%</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="bg-white rounded-lg py-1.5 px-1 border border-emerald-200">
+              <div class="text-[11px] font-bold text-emerald-700">バッチリ</div>
+              <div id="count-great" class="text-lg font-black text-emerald-600">0</div>
+            </div>
+            <div class="bg-white rounded-lg py-1.5 px-1 border border-amber-200">
+              <div class="text-[11px] font-bold text-amber-700">まあまあ</div>
+              <div id="count-ok" class="text-lg font-black text-amber-600">0</div>
+            </div>
+            <div class="bg-white rounded-lg py-1.5 px-1 border border-rose-200">
+              <div class="text-[11px] font-bold text-rose-700">要復習</div>
+              <div id="count-review" class="text-lg font-black text-rose-600">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 試験目標日カウントダウン -->
+        <div class="bg-brand-navy text-white rounded-xl p-4 shadow-inner flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-300">試験目標日まで</span>
+            <label class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded cursor-pointer transition">
+              日程変更
+              <input type="date" id="target-date-input" class="sr-only" onchange="updateTargetDate(this.value)">
+            </label>
+          </div>
+          <div class="flex items-baseline gap-1.5 my-1">
+            <span class="text-xs text-slate-300">あと</span>
+            <span id="days-remaining" class="text-3xl font-black text-amber-300">--</span>
+            <span class="text-sm font-bold">日</span>
+          </div>
+          <div id="target-date-display" class="text-xs text-slate-300 font-medium">
+            目標：2027年01月24日（合格基準 70点）
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- コントロールバー（順序切替・フィルター・検索） -->
+    <section class="bg-white rounded-2xl border border-brand-border shadow-sm p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- 学習順序切替トグル -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-500 whitespace-nowrap">表示順：</span>
+          <div class="inline-flex rounded-xl bg-brand-bg p-1 border border-brand-border w-full sm:w-auto">
+            <button id="btn-order-recommended" onclick="setOrderMode('recommended')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-brand-navy text-white shadow-sm">
+              攻略順 (B→A→C→D)
+            </button>
+            <button id="btn-order-book" onclick="setOrderMode('book')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-brand-navy">
+              目次順 (A→B→C→D)
+            </button>
+          </div>
+        </div>
+
+        <!-- キーワード検索 -->
+        <div class="relative flex-1 sm:max-w-xs">
+          <input type="text" id="search-input" oninput="renderCurriculum()" placeholder="章名・重要キーワードで検索..." class="w-full pl-9 pr-8 py-2 text-sm bg-brand-bg border border-brand-border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal focus:bg-white transition">
+          <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- フィルターチップ -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <span class="text-xs font-bold text-slate-500 whitespace-nowrap">絞込：</span>
+        <button onclick="setFilterMode('all')" data-filter="all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition bg-brand-teal text-white">
+          すべて
+        </button>
+        <button onclick="setFilterMode('unread')" data-filter="unread" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition bg-brand-bg text-slate-600 border border-brand-border hover:bg-slate-200">
+          未読了のみ
+        </button>
+        <button onclick="setFilterMode('review')" data-filter="review" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition bg-brand-bg text-slate-600 border border-brand-border hover:bg-slate-200">
+          ⚠️ 要復習のみ
+        </button>
+        <button onclick="setFilterMode('practice')" data-filter="practice" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition bg-brand-bg text-slate-600 border border-brand-border hover:bg-slate-200">
+          ✍️ 練習問題のみ
+        </button>
+        <div class="ml-auto flex gap-1.5">
+          <button onclick="toggleAllKeyPoints(true)" class="text-xs font-medium text-brand-navy hover:underline whitespace-nowrap px-2 py-1">要点全開</button>
+          <button onclick="toggleAllKeyPoints(false)" class="text-xs font-medium text-slate-500 hover:underline whitespace-nowrap px-2 py-1">要点全閉</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 学習カリキュラム一覧コンテナ -->
+    <div id="curriculum-container" class="space-y-6">
+      <!-- JavaScriptで動的に生成 -->
+    </div>
+
+  </main>
+
+  <!-- トースト通知（メッセージボックス） -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-brand-navy text-white text-sm font-bold px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2">
+    <span id="toast-icon">✅</span>
+    <span id="toast-message">保存しました</span>
+  </div>
+
+  <!-- モーダル1：今日の要点チェック（ミニ確認クイズ） -->
+  <div id="quiz-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-brand-border overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-brand-navy text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📝</span>
+          <h2 class="font-bold text-base sm:text-lg">今日の要点チェック（一問一答）</h2>
+        </div>
+        <button onclick="closeQuizModal()" class="text-slate-300 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+      
+      <div id="quiz-body" class="p-5 overflow-y-auto space-y-4">
+        <!-- クイズ中身をJSで描画 -->
+      </div>
+
+      <div class="bg-brand-bg px-5 py-3 border-t border-brand-border flex justify-between items-center">
+        <span id="quiz-progress-text" class="text-xs font-bold text-slate-500">問題 1 / 10</span>
+        <div class="flex gap-2">
+          <button onclick="nextQuiz()" class="bg-brand-teal hover:bg-brand-tealLight text-white text-sm font-bold px-4 py-2 rounded-xl shadow transition">
+            次の問題へ →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル2：JSONバックアップ＆復元 -->
+  <div id="backup-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-brand-border overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-brand-navy text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">💾</span>
+          <h2 class="font-bold text-base sm:text-lg">学習データのJSONバックアップ</h2>
+        </div>
+        <button onclick="closeBackupModal()" class="text-slate-300 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+      
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <p class="text-slate-600 leading-relaxed">
+          現在の読了チェック・理解度・マイメモをJSON形式で保存できます。スマホとPC間でのデータ移行や定期バックアップにご活用ください。
+        </p>
+
+        <!-- エクスポート操作 -->
+        <div class="bg-brand-bg p-3.5 rounded-xl border border-brand-border space-y-2.5">
+          <div class="font-bold text-brand-navy">1. データを書き出す（エクスポート）</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="downloadJsonBackup()" class="flex-1 bg-brand-navy hover:bg-brand-navyLight text-white font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm transition">
+              📥 JSONファイルをダウンロード
+            </button>
+            <button onclick="copyJsonBackup()" class="flex-1 bg-brand-teal hover:bg-brand-tealLight text-white font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm transition">
+              📋 クリップボードにコピー
+            </button>
+          </div>
+        </div>
+
+        <!-- インポート操作 -->
+        <div class="bg-brand-bg p-3.5 rounded-xl border border-brand-border space-y-2.5">
+          <div class="font-bold text-brand-navy">2. データを復元する（インポート）</div>
+          <textarea id="json-import-area" rows="4" placeholder="ここにバックアップしたJSONテキストを貼り付けて「復元する」を押してください..." class="w-full p-2.5 text-xs font-mono bg-white border border-brand-border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <label class="flex-1 bg-white hover:bg-slate-100 text-brand-navy border border-brand-border font-bold py-2 px-3 rounded-xl text-xs sm:text-sm text-center cursor-pointer transition">
+              📂 ファイルから選択
+              <input type="file" accept=".json" onchange="handleJsonFileUpload(event)" class="sr-only">
+            </label>
+            <button onclick="importJsonFromText()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-xl text-xs sm:text-sm transition">
+              🔄 貼り付けた内容で復元
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-brand-bg px-5 py-3 border-t border-brand-border flex justify-end">
+        <button onclick="closeBackupModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm px-4 py-2 rounded-xl transition">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- アプリケーションロジック -->
+  <script>
+    // =========================================================================
+    // 1. 『日本の公的統計・統計調査 第4版』完全目次＆試験要点マスターデータ
+    // =========================================================================
+    const CURRICULUM_DATA = [
+      {
+        blockId: 'intro',
+        bookOrder: 0,
+        recOrder: 0,
+        blockTitle: 'はじめに',
+        blockSubtitle: '本書の目的と全体像の確認',
+        items: [
+          {
+            id: 'intro-1',
+            chapter: 'はじめに',
+            title: '〜本書の目的と構成〜',
+            page: 'iii',
+            isPractice: false,
+            keywords: ['公的統計の背景', '4部構成（A〜D）'],
+            keyPoints: '単なる数字の暗記ではなく、「その統計データがどのような仕組み・ルールで作られているか（背景）」を理解することが統計調査士試験の合格の鍵です。'
+          }
+        ]
+      },
+      {
+        blockId: 'block-a',
+        bookOrder: 1,
+        recOrder: 2, // 攻略順ではBの次（2番目）
+        blockTitle: 'A 統計の基本',
+        blockSubtitle: '統計の役割と統計法のルール（1〜24p）',
+        items: [
+          {
+            id: 'a-1-1',
+            chapter: '第1章 統計の役割',
+            title: '1 統計とは',
+            page: '1',
+            isPractice: false,
+            keywords: ['一次統計と二次統計', '調査統計・業務統計・加工統計', '静態統計と動態統計'],
+            keyPoints: '【超重要区分】\n・調査統計：統計作成を目的に調査して作成（国勢調査など）\n・業務統計：行政の業務記録から副次的に作成（人口動態統計など）\n・加工統計：既存統計を加工・推計して作成（国民経済計算、CPIなど）\n・静態統計（ある時点の断面＝ストック）と動態統計（一定期間の動き＝フロー）の違いも頻出！'
+          },
+          {
+            id: 'a-1-2',
+            chapter: '第1章 統計の役割',
+            title: '2 統計の意義',
+            page: '5',
+            isPractice: false,
+            keywords: ['社会の情報基盤', 'エビデンス（EBPM）', '代表性'],
+            keyPoints: '公的統計は国民にとって合理的な意思決定を行うための「社会の情報基盤（公共財）」として位置づけられています（統計法第1条）。'
+          },
+          {
+            id: 'a-2-1',
+            chapter: '第2章 統計法規',
+            title: '1 統計法の基本的内容',
+            page: '7',
+            isPractice: false,
+            keywords: ['基幹統計と一般統計', '報告義務', '守秘義務', '二次的利用制度', '匿名データ・オーダーメード集計'],
+            keyPoints: '【試験の最頻出エリア】\n・基幹統計：総務大臣が指定する特に重要な統計（国勢統計、国民経済計算など）。回答者に「報告義務」があり、拒否や虚偽報告には罰則規定あり。かたり調査も禁止。\n・守秘義務：調査員や職員には厳格な守秘義務と適正管理義務がある。\n・二次的利用：調査票情報の提供、匿名データの提供、オーダーメード集計の3類型を区別しよう。'
+          },
+          {
+            id: 'a-2-2',
+            chapter: '第2章 統計法規',
+            title: '2 統計法施行令等の内容',
+            page: '20',
+            isPractice: false,
+            keywords: ['統計法施行令', '基幹統計の指定手続き', '調査票情報の管理'],
+            keyPoints: '統計法の委任を受けて定められた具体的な手続き規定。基幹統計調査の承認申請や、調査票情報の利用制限・適正管理の具体的な基準が定められています。'
+          },
+          {
+            id: 'a-practice',
+            chapter: 'A 統計の基本',
+            title: '練習問題',
+            page: '24',
+            isPractice: true,
+            keywords: ['一次/二次統計の判別', '統計法の条文知識'],
+            keyPoints: 'まずは解説を読みながらでOK！「基幹統計に報告義務があるか」「業務統計と加工統計の具体例」が問われやすいポイントです。'
+          }
+        ]
+      },
+      {
+        blockId: 'block-b',
+        bookOrder: 2,
+        recOrder: 1, // 攻略順では最初（1番目）
+        blockTitle: 'B 公的統計調査の実務',
+        blockSubtitle: '調査の仕組み・サンプリング・調査員業務（30〜55p）',
+        items: [
+          {
+            id: 'b-3-1',
+            chapter: '第3章 わが国の統計作成のしくみ',
+            title: '1 調査の仕組み',
+            page: '30',
+            isPractice: false,
+            keywords: ['分散型統計機構', '総務省統計局', '統計委員会', '統計基準（産業分類・職業分類）'],
+            keyPoints: '・日本は各府省が独自に統計を作成する「分散型統計機構」を採用（欧米の多くは集中型）。\n・全体の総合調整を総務省が担い、第三者機関の「統計委員会」が審議・チェックを行う。\n・データの共通モノサシである「統計基準（日本標準産業分類、日本標準職業分類など）」は作成義務がある。'
+          },
+          {
+            id: 'b-3-2',
+            chapter: '第3章 わが国の統計作成のしくみ',
+            title: '2 統計の公表',
+            page: '35',
+            isPractice: false,
+            keywords: ['e-Stat', 'GIS（地理情報システム）', '地域メッシュ統計', '特化係数', 'Japan Dashboard'],
+            keyPoints: '・原則としてインターネット等（政府統計の総合窓口 e-Stat）で速やかに公表される。\n・地図データと統計を組み合わせるGISや、緯度経度で区切った地域メッシュ統計、地域の産業集積度を測る「特化係数（1より大きければ全国平均より集積）」を押さえよう。'
+          },
+          {
+            id: 'b-4-1',
+            chapter: '第4章 統計調査の実際',
+            title: '1 調査実務の手法（調査企画の基本的事項）',
+            page: '44',
+            isPractice: false,
+            keywords: ['自記式と他記式', '無作為抽出法（単純・層化・多段・系統・集落）', '有意抽出法（典型法・割当法）', '標本誤差と非標本誤差', 'データ審査（レンジ・クロス・シーケンス）'],
+            keyPoints: '【実務の最重要ポイント】\n・調査票：回答者が書く「自記式」、調査員が聞き取って書く「他記式」。あらかじめ選択肢番号を振る「プリコード」。\n・標本抽出：母集団の縮図を作る「無作為抽出法（層化抽出・多段抽出・系統抽出など）」と、主観が入る「有意抽出法（典型法・割当法）」。\n・誤差：標本を選ぶことで生じる「標本誤差」と、記入漏れ・集計ミスなどの「非標本誤差（全数調査でも発生する！）」。'
+          },
+          {
+            id: 'b-4-2',
+            chapter: '第4章 統計調査の実際',
+            title: '2 調査員制度',
+            page: '51',
+            isPractice: false,
+            keywords: ['非常勤の公務員', '任命権者', '調査員証の携帯', '守秘義務'],
+            keyPoints: '・基幹統計調査の統計調査員は、調査期間中「非常勤の国家公務員または地方公務員」の身分を持つ。\n・調査活動中は必ず「調査員証」を携帯し、調査で知り得た秘密を守る義務（守秘義務）が課せられる。'
+          },
+          {
+            id: 'b-4-3',
+            chapter: '第4章 統計調査の実際',
+            title: '3 調査員の業務',
+            page: '53',
+            isPractice: false,
+            keywords: ['調査区の確認・要図作成', '調査票の配布・取集（留め置き調査）', '調査票の審査・整理'],
+            keyPoints: '・調査員の一連の流れ：①説明会出席 → ②担当調査区の巡回・地図（要図）作成 → ③調査票の配布と記入依頼 → ④回収（留め置き調査・郵送・オンライン） → ⑤記入漏れの審査・提出。'
+          },
+          {
+            id: 'b-practice',
+            chapter: 'B 公的統計調査の実務',
+            title: '練習問題',
+            page: '55',
+            isPractice: true,
+            keywords: ['抽出法の判別', '標本誤差と非標本誤差', '調査員の身分'],
+            keyPoints: '「非標本誤差は全数調査でも発生する」「層化抽出法はグループ分けしてから抽出する」といったひっかけ問題に注意して解いてみよう。'
+          }
+        ]
+      },
+      {
+        blockId: 'block-c',
+        bookOrder: 3,
+        recOrder: 3, // 攻略順では3番目
+        blockTitle: 'C 主要な統計',
+        blockSubtitle: '人口・雇用・生活・物価・産業・GDP（62〜93p）',
+        items: [
+          {
+            id: 'c-5-1',
+            chapter: '第5章 人口統計',
+            title: '1 主な人口統計',
+            page: '62',
+            isPractice: false,
+            keywords: ['国勢調査（5年ごと・全数）', '人口推計（毎月・毎年）', '人口動態調査（業務統計）'],
+            keyPoints: '・国勢調査：総務省実施。5年ごと（西暦の末尾0と5の年）の10月1日現在で実施する全数調査（静態統計）。\n・人口動態調査：厚生労働省実施。出生・死亡・婚姻・離婚・死産の5事象を戸籍届出から集計する業務統計（動態統計）。'
+          },
+          {
+            id: 'c-5-2',
+            chapter: '第5章 人口統計',
+            title: '2 人口統計のポイント',
+            page: '64',
+            isPractice: false,
+            keywords: ['常住地主義', '人口ピラミッド（富士山型・つぼ型・星型）', '生産年齢人口・老年人口'],
+            keyPoints: '・国勢調査は住民票の住所ではなく、普段住んでいる場所（3ヶ月以上住んでいる・住む予定の場所）で数える「常住地主義」。\n・年齢3区分：年少人口（0〜14歳）、生産年齢人口（15〜64歳）、老年人口（65歳以上）。'
+          },
+          {
+            id: 'c-6-1',
+            chapter: '第6章 雇用統計',
+            title: '1 主な雇用統計',
+            page: '70',
+            isPractice: false,
+            keywords: ['労働力調査（毎月・世帯）', '就業構造基本調査（5年ごと・世帯）', '毎月勤労統計調査（毎月・事業所）', '賃金構造基本統計調査'],
+            keyPoints: '【世帯調査か事業所調査かの区別が超重要】\n・世帯を調べる：労働力調査（毎月・完全失業率を算出）、就業構造基本調査（5年ごと・転職や副業など詳細把握）。\n・事業所を調べる：毎月勤労統計調査（賃金・労働時間の月次変化）、賃金構造基本統計調査（毎年・学歴や勤続年数別の賃金）。'
+          },
+          {
+            id: 'c-6-2',
+            chapter: '第6章 雇用統計',
+            title: '2 雇用統計のポイント',
+            page: '72',
+            isPractice: false,
+            keywords: ['労働力人口と非労働力人口', '完全失業率の計算式', 'アクチュアル方式とユージュアル方式'],
+            keyPoints: '・完全失業率（％）＝ 完全失業者 ÷ 労働力人口（就業者＋完全失業者）× 100。\n・労働力調査は調査週間（月末1週間）の実際の状態で判定する「アクチュアル方式」、就業構造基本調査はふだんの状態で判定する「ユージュアル方式」。'
+          },
+          {
+            id: 'c-7-1',
+            chapter: '第7章 生活関連統計',
+            title: '1 主な生活関連統計',
+            page: '75',
+            isPractice: false,
+            keywords: ['家計調査（毎月）', '全国家計構造調査（5年ごと）', '国民生活基礎調査（3年ごと大規模）', '社会生活基本調査（5年ごと）'],
+            keyPoints: '・家計調査：総務省実施。家計簿をつけてもらい毎月の収入・支出を把握（CPIのウェイト計算にも使用）。\n・国民生活基礎調査：厚生労働省実施。保健・医療・福祉・年金・所得を総合的に調査（介護や福祉計画でも超重要！）。\n・社会生活基本調査：1日の生活時間（睡眠・仕事・家事など）や余暇活動を調査。'
+          },
+          {
+            id: 'c-7-2',
+            chapter: '第7章 生活関連統計',
+            title: '2 生活関連統計のポイント',
+            page: '78',
+            isPractice: false,
+            keywords: ['二人以上世帯と単身世帯', '消費支出と非消費支出（税金・社会保険料）', '可処分所得'],
+            keyPoints: '・実収入から税金や社会保険料などの「非消費支出」を差し引いたものが、自由に使えるお金である「可処分所得（手取り収入）」。'
+          },
+          {
+            id: 'c-8-1',
+            chapter: '第8章 物価統計',
+            title: '1 主な物価統計',
+            page: '80',
+            isPractice: false,
+            keywords: ['小売物価統計調査', '消費者物価指数（CPI）', '企業物価指数（日本銀行）'],
+            keyPoints: '・消費者物価指数（CPI）：総務省作成の加工統計。基礎データは「小売物価統計調査」と「家計調査（ウェイト）」。\n・企業物価指数：日本銀行が作成する、企業間で取引される財の価格変動を示す統計。'
+          },
+          {
+            id: 'c-8-2',
+            chapter: '第8章 物価統計',
+            title: '2 物価統計のポイント',
+            page: '81',
+            isPractice: false,
+            keywords: ['基準年の改定（西暦末尾0と5の年）', 'ラスパイレス算式', '生鮮食品を除く総合（コアCPI）'],
+            keyPoints: '・CPIは5年ごと（西暦の末尾0と5の年）に基準年を改定し、計算には「ラスパイレス算式（基準年ウェイト固定）」を用います。'
+          },
+          {
+            id: 'c-9-1',
+            chapter: '第9章 産業・企業統計',
+            title: '1 主な産業・企業統計',
+            page: '83',
+            isPractice: false,
+            keywords: ['経済センサス（基礎調査・活動調査）', '経済構造実態調査', '法人企業統計調査（財務省）', '鉱工業指数（経済産業省）'],
+            keyPoints: '・経済センサス：日本のすべての事業所・企業の経済活動を捉える「経済の国勢調査」（総務省・経済産業省の共管）。\n・法人企業統計調査：財務省実施。営利法人の決算（資産・負債・売上・経常利益など）を調査。'
+          },
+          {
+            id: 'c-9-2',
+            chapter: '第9章 産業・企業統計',
+            title: '2 産業・企業統計のポイント',
+            page: '88',
+            isPractice: false,
+            keywords: ['鉱工業指数（生産・出荷・在庫・在庫率）', '産業連関表（5年ごと）'],
+            keyPoints: '・鉱工業指数（IIP）は景気の動きに敏感に反応する重要指標。在庫が増えすぎると生産調整が起きるなど、生産・出荷・在庫のバランスを見る。'
+          },
+          {
+            id: 'c-10-1',
+            chapter: '第10章 国民経済計算',
+            title: '1 主な経済統計',
+            page: '90',
+            isPractice: false,
+            keywords: ['国民経済計算（SNA）', '国内総生産（GDP）', '内閣府作成'],
+            keyPoints: '・国民経済計算（SNA）は、国全体の経済循環を体系的に記録する加工統計で、内閣府（経済社会総合研究所）が作成します。'
+          },
+          {
+            id: 'c-10-2',
+            chapter: '第10章 国民経済計算',
+            title: '2 国民経済計算のポイント',
+            page: '90',
+            isPractice: false,
+            keywords: ['三面等価の原則（生産・分配・支出）', '名目GDPと実質GDP', 'GDPデフレーター'],
+            keyPoints: '・GDPは一定期間内に国内で新たに生み出された付加価値の合計。「生産面・分配面・支出面」の3つの合計が必ず一致する（三面等価の原則）。\n・名目GDPを実質GDPで割ったものが「GDPデフレーター」（国内の物価動向を示す指標）。'
+          },
+          {
+            id: 'c-practice',
+            chapter: 'C 主要な統計',
+            title: '練習問題',
+            page: '93',
+            isPractice: true,
+            keywords: ['実施省庁・調査周期の整理', '完全失業率・CPI・GDP'],
+            keyPoints: '「どの省庁が実施しているか」「調査周期（毎月・毎年・3年・5年）」「対象は世帯か事業所か」を対比しながら整理しよう。'
+          }
+        ]
+      },
+      {
+        blockId: 'block-d',
+        bookOrder: 4,
+        recOrder: 4, // 攻略順では4番目
+        blockTitle: 'D 統計データ分析',
+        blockSubtitle: 'グラフの読み方・代表値・バラツキ・時系列・指数（103〜126p）',
+        items: [
+          {
+            id: 'd-11-1',
+            chapter: '第11章 データの分布をとらえる',
+            title: '1 度数分布',
+            page: '103',
+            isPractice: false,
+            keywords: ['階級・階級値・階級の幅', '度数・相対度数・累積相対度数'],
+            keyPoints: '・データの範囲をいくつかの区間に分けたものが「階級」、その真ん中の値が「階級値」。全体に対する割合が「相対度数（合計は1または100%）」。'
+          },
+          {
+            id: 'd-11-2',
+            chapter: '第11章 データの分布をとらえる',
+            title: '2 ヒストグラム',
+            page: '104',
+            isPractice: false,
+            keywords: ['柱状グラフ', '面積が度数に比例', '分布の形状（左右対称・右に裾が長い）'],
+            keyPoints: '・ヒストグラムは棒と棒の間をくっつけて描くグラフ。階級の幅が異なるときは「長方形の面積」が度数（または相対度数）に比例するように高さを調整する。'
+          },
+          {
+            id: 'd-11-3',
+            chapter: '第11章 データの分布をとらえる',
+            title: '3 箱ひげ図',
+            page: '105',
+            isPractice: false,
+            keywords: ['5数要約（最小値・第1四分位数・中央値・第3四分位数・最大値）', '四分位範囲（IQR）'],
+            keyPoints: '・データを小さい順に並べて4等分した区切りが「四分位数」。箱の長さ＝第3四分位数 − 第1四分位数＝「四分位範囲（データの中央50%が入る幅）」。'
+          },
+          {
+            id: 'd-11-4',
+            chapter: '第11章 データの分布をとらえる',
+            title: '4 ローレンツ曲線とジニ係数',
+            page: '106',
+            isPractice: false,
+            keywords: ['所得格差の指標', '均等分布線（45度線）', 'ジニ係数（0〜1の値）'],
+            keyPoints: '・ローレンツ曲線が45度線（均等分布線）から離れて下に膨らむほど格差が大きい。\n・ジニ係数は0（完全平等）から1（完全不平等）の間の値をとり、大きいほど格差が大きいことを示す。'
+          },
+          {
+            id: 'd-12-1',
+            chapter: '第12章 分布の特性',
+            title: '1 中心傾向をとらえる指標（代表値）',
+            page: '110',
+            isPractice: false,
+            keywords: ['算術平均（平均値）', '中央値（メジアン）', '最頻値（モード）', '外れ値の影響'],
+            keyPoints: '【試験鉄板の大小関係】\n・所得分布のように「右に裾が長い（一部の超高額所得者がいる）」分布では、外れ値に引っ張られるため「平均値 ＞ 中央値 ＞ 最頻値」の順になる！'
+          },
+          {
+            id: 'd-12-2',
+            chapter: '第12章 分布の特性',
+            title: '2 バラツキをとらえる指標',
+            page: '111',
+            isPractice: false,
+            keywords: ['偏差', '分散と標準偏差', '変動係数（標準偏差 ÷ 平均値）'],
+            keyPoints: '・各データから平均値を引いたものが「偏差（合計は必ず0）」。偏差の2乗の平均が「分散」、分散にルート（√）をつけたものが「標準偏差」。\n・単位や平均値が大きく異なる2つのデータのバラツキを比べるには「変動係数 ＝ 標準偏差 ÷ 平均値」を使う！'
+          },
+          {
+            id: 'd-12-3',
+            chapter: '第12章 分布の特性',
+            title: '3 散布図と相関',
+            page: '114',
+            isPractice: false,
+            keywords: ['正の相関・負の相関', '相関係数（-1 〜 +1）', '疑似相関（見せかけの相関）'],
+            keyPoints: '・相関係数は −1 から ＋1 の間の値をとり、＋1に近いほど強い正の相関（右上がり）、0付近は無相関。\n・相関関係があっても「因果関係」があるとは限らない（第3の要因による疑似相関に注意）。'
+          },
+          {
+            id: 'd-13-1',
+            chapter: '第13章 変化の記述',
+            title: '1 時系列データと時系列グラフ',
+            page: '116',
+            isPractice: false,
+            keywords: ['原系列', '片対数グラフ（変化率・伸び率の比較）'],
+            keyPoints: '・縦軸を対数目盛にした「片対数グラフ」では、直線の傾きが「変化率（伸び率）」を表すため、規模が違うデータの成長率を比べるのに便利。'
+          },
+          {
+            id: 'd-13-2',
+            chapter: '第13章 変化の記述',
+            title: '2 季節性と季節調整',
+            page: '119',
+            isPractice: false,
+            keywords: ['4つの変動成分（傾向・循環・季節・不規則）', '移動平均法', '季節調整値'],
+            keyPoints: '・時系列データの変動4要素：①傾向変動（T：長期トレンド）、②循環変動（C：景気の波）、③季節変動（S：1年周期の波）、④不規則変動（I）。\n・季節変動を取り除いた「季節調整値」を使えば、前月比や前期比で本来の勢いを比較できる。'
+          },
+          {
+            id: 'd-13-3',
+            chapter: '第13章 変化の記述',
+            title: '3 構成比，変化率，寄与度，指数',
+            page: '122',
+            isPractice: false,
+            keywords: ['ポイント差と％変化率', '寄与度と寄与率', '指数化（基準時＝100）'],
+            keyPoints: '・全体の変化率のうち、ある構成要素がどれだけ押し上げた（押し下げた）かを表すのが「寄与度」（各要素の寄与度を合計すると全体の変化率に一致する）。'
+          },
+          {
+            id: 'd-13-4',
+            chapter: '第13章 変化の記述',
+            title: '4 名目値と実質値',
+            page: '123',
+            isPractice: false,
+            keywords: ['名目値と実質値（デフレート）', 'ラスパイレス指数（基準時ウェイト）', 'パーシェ指数（比較時ウェイト）'],
+            keyPoints: '【最重要の指数公式】\n・実質値 ＝ 名目値 ÷ 物価指数（デフレーター）× 100。\n・ラスパイレス指数：基準時の数量（ウェイト）で固定して計算（CPIで使用。やや高めに出る傾向）。\n・パーシェ指数：比較時（現在）の数量で計算（GDPデフレーターで使用。やや低めに出る傾向）。'
+          },
+          {
+            id: 'd-practice',
+            chapter: 'D 統計データ分析',
+            title: '練習問題',
+            page: '126',
+            isPractice: true,
+            keywords: ['代表値・標準偏差の計算', '箱ひげ図・ローレンツ曲線の読解', 'ラスパイレス・パーシェの区別'],
+            keyPoints: 'ルート（√）付き電卓を使って、分散・標準偏差・変化率・実質値の計算に慣れておこう。'
+          }
+        ]
+      },
+      {
+        blockId: 'appendix',
+        bookOrder: 5,
+        recOrder: 5,
+        blockTitle: '付録（資料編）',
+        blockSubtitle: '基幹統計一覧表と統計法条文（134〜164p）',
+        items: [
+          {
+            id: 'app-1',
+            chapter: '付録',
+            title: '1 基幹統計一覧表',
+            page: '134',
+            isPractice: false,
+            keywords: ['50超の基幹統計', '作成府省・調査周期'],
+            keyPoints: '勉強中に「この統計はどの省庁が担当だっけ？」と迷ったときの辞書として活用しよう。'
+          },
+          {
+            id: 'app-2',
+            chapter: '付録',
+            title: '2 統計法（抄）',
+            page: '138',
+            isPractice: false,
+            keywords: ['第1条（目的）', '第2条（定義）', '第13条（報告義務）', '第41条（守秘義務）'],
+            keyPoints: '第2章（統計法規）の練習問題を解く際に、根拠となる条文の言い回しを確認するのに便利です。'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ミニ確認クイズ（今日の要点チェック）データ
+    // =========================================================================
+    const QUIZ_BANK = [
+      {
+        category: 'A 統計の基本',
+        question: '住民票の届出（出生・死亡・婚姻など）や行政記録をもとに副次的に作成される統計を何と呼ぶか？',
+        options: ['調査統計', '業務統計', '加工統計'],
+        answerIndex: 1,
+        explanation: '行政機関の業務記録から作成される統計は「業務統計」（人口動態統計など）です。調査票を配って調べるのは「調査統計」、既存統計を組み合わせて推計するのは「加工統計」です。'
+      },
+      {
+        category: 'A 統計の基本',
+        question: '統計法における「基幹統計調査」について、正しい記述はどれか？',
+        options: [
+          '回答はすべて任意であり、報告義務はない',
+          '回答者に報告義務が課され、拒否や虚偽報告には罰則がある',
+          '一般統計調査よりも重要度が低く、公表義務はない'
+        ],
+        answerIndex: 1,
+        explanation: '基幹統計調査は国の根幹に関わる特に重要な統計調査であるため、回答者に「報告義務」が課せられています。'
+      },
+      {
+        category: 'B 公的統計調査の実務',
+        question: '日本の公的統計機構の特徴と、全体の総合調整・審議を担う組織の組み合わせとして正しいものはどれか？',
+        options: [
+          '集中型統計機構 ／ 財務省と日本銀行',
+          '分散型統計機構 ／ 総務省と統計委員会',
+          '分散型統計機構 ／ 内閣府と経済産業省'
+        ],
+        answerIndex: 1,
+        explanation: '日本は各府省が独自に統計を作成する「分散型」を採用しており、総務省が総合調整を、第三者機関である「統計委員会」が審議・チェックを担っています。'
+      },
+      {
+        category: 'B 公的統計調査の実務',
+        question: '全数調査（100%調査）を実施した場合でも発生する可能性がある誤差はどれか？',
+        options: [
+          '標本誤差のみ発生する',
+          '非標本誤差のみ発生する',
+          '標本誤差と非標本誤差の両方が発生する'
+        ],
+        answerIndex: 1,
+        explanation: '全数調査では標本抽出を行わないため「標本誤差」はゼロになりますが、回答者の記入ミスや未回収による「非標本誤差」は発生します。'
+      },
+      {
+        category: 'B 公的統計調査の実務',
+        question: '調査員が調査期間中に持つ身分として正しいものはどれか？',
+        options: [
+          '民間委託会社のアルバイトスタッフ',
+          '非常勤の国家公務員または地方公務員',
+          '無報酬の地域ボランティア'
+        ],
+        answerIndex: 1,
+        explanation: '基幹統計調査の調査員は、任命期間中は「非常勤の公務員」の身分を持ち、厳格な守秘義務が課せられます。'
+      },
+      {
+        category: 'C 主要な統計',
+        question: '国勢調査の実施周期と、調査対象の捉え方（主義）の組み合わせとして正しいものはどれか？',
+        options: [
+          '5年ごと ／ 常住地主義（ふだん住んでいる場所）',
+          '3年ごと ／ 住民基本台帳主義（住民票のある場所）',
+          '5年ごと ／ 現在地主義（調査日にたまたまいた場所）'
+        ],
+        answerIndex: 0,
+        explanation: '国勢調査は5年ごと（西暦の末尾0と5の年）の10月1日現在で、住民票の有無にかかわらず普段住んでいる場所で数える「常住地主義」で実施されます。'
+      },
+      {
+        category: 'C 主要な統計',
+        question: '「完全失業率」の計算式として正しいものはどれか？',
+        options: [
+          '完全失業者 ÷ 15歳以上人口 × 100',
+          '完全失業者 ÷ 労働力人口 × 100',
+          '完全失業者 ÷ 就業者数 × 100'
+        ],
+        answerIndex: 1,
+        explanation: '完全失業率は「完全失業者 ÷ 労働力人口（就業者＋完全失業者）× 100」で算出されます。専業主婦や学生などの非労働力人口は分母に含みません。'
+      },
+      {
+        category: 'D 統計データ分析',
+        question: '所得分布のように「右に裾が長い（一部の高所得者が平均を引き上げる）」分布において、代表値の大小関係はどうなるか？',
+        options: [
+          '平均値 ＞ 中央値 ＞ 最頻値',
+          '最頻値 ＞ 中央値 ＞ 平均値',
+          '中央値 ＞ 平均値 ＞ 最頻値'
+        ],
+        answerIndex: 0,
+        explanation: '平均値は極端に大きな値（外れ値）に強く引っ張られるため、右に裾が長い分布では「平均値 ＞ 中央値 ＞ 最頻値」となります。'
+      },
+      {
+        category: 'D 統計データ分析',
+        question: '単位や平均値が大きく異なる2つのデータの「バラツキの大きさ」を比較したいときに使う指標はどれか？',
+        options: [
+          '四分位範囲',
+          '変動係数（標準偏差 ÷ 平均値）',
+          '相関係数'
+        ],
+        answerIndex: 1,
+        explanation: '標準偏差を平均値で割った「変動係数（CV）」は単位が消えるため、規模や単位が異なるグループ同士のバラツキ比較に適しています。'
+      },
+      {
+        category: 'D 統計データ分析',
+        question: '消費者物価指数（CPI）の計算に用いられている、基準時の数量（ウェイト）で固定する指数算式はどれか？',
+        options: [
+          'パーシェ指数',
+          'ラスパイレス指数',
+          'ジニ係数'
+        ],
+        answerIndex: 1,
+        explanation: 'CPIでは基準年の家計調査ウェイトを固定して計算する「ラスパイレス指数」が採用されています（GDPデフレーターはパーシェ指数）。'
+      }
+    ];
+
+    // =========================================================================
+    // 3. 状態管理（localStorage連携）
+    // =========================================================================
+    const STORAGE_KEY = 'ri_toukei_chousashi_v1';
+
+    let appState = {
+      targetDate: '2027-01-24', // 2027年1月下旬の初期目標日
+      orderMode: 'recommended', // 'recommended' (B->A->C->D) or 'book' (A->B->C->D)
+      filterMode: 'all',        // 'all', 'unread', 'review', 'practice'
+      progress: {},             // { [itemId]: { read: boolean, status: 'none'|'review'|'ok'|'great', memo: string } }
+      openKeys: {}              // { [itemId]: boolean } 要点アコーディオン開閉状態
+    };
+
+    let currentQuizIndex = 0;
+    let quizAnswered = false;
+
+    // 初期化処理
+    function initApp() {
+      loadState();
+      document.getElementById('target-date-input').value = appState.targetDate;
+      updateCountdown();
+      updateOrderButtonsUI();
+      renderCurriculum();
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            progress: parsed.progress || {},
+            openKeys: parsed.openKeys || {}
+          };
+        }
+      } catch (e) {
+        console.error('データの読み込みに失敗しました:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('データの保存に失敗しました:', e);
+        showToast('⚠️ 保存容量の上限に達しました', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 4. ダッシュボード＆日付カウントダウン処理
+    // =========================================================================
+    function updateTargetDate(newDate) {
+      if (!newDate) return;
+      appState.targetDate = newDate;
+      saveState();
+      updateCountdown();
+      showToast('試験目標日を更新しました');
+    }
+
+    function updateCountdown() {
+      const target = new Date(appState.targetDate + 'T00:00:00');
+      const now = new Date();
+      // 時間部分をリセットして日数差を計算
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffTime = target - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      const daysEl = document.getElementById('days-remaining');
+      if (diffDays > 0) {
+        daysEl.textContent = diffDays;
+      } else if (diffDays === 0) {
+        daysEl.textContent = '当日';
+      } else {
+        daysEl.textContent = '0';
+      }
+
+      const [y, m, d] = appState.targetDate.split('-');
+      document.getElementById('target-date-display').textContent = `目標：${y}年${m}月${d}日（合格基準 70点）`;
+    }
+
+    function updateDashboardStats() {
+      let totalItems = 0;
+      let readCount = 0;
+      let greatCount = 0;
+      let okCount = 0;
+      let reviewCount = 0;
+      let masteryPoints = 0;
+
+      CURRICULUM_DATA.forEach(block => {
+        block.items.forEach(item => {
+          totalItems++;
+          const p = appState.progress[item.id] || {};
+          if (p.read) readCount++;
+          if (p.status === 'great') {
+            greatCount++;
+            masteryPoints += 100;
+          } else if (p.status === 'ok') {
+            okCount++;
+            masteryPoints += 60;
+          } else if (p.status === 'review') {
+            reviewCount++;
+            masteryPoints += 20;
+          }
+        });
+      });
+
+      const readPercent = totalItems > 0 ? Math.round((readCount / totalItems) * 100) : 0;
+      const masteryScore = totalItems > 0 ? Math.round(masteryPoints / totalItems) : 0;
+
+      document.getElementById('stat-read-count').textContent = `${readCount} / ${totalItems} 項目`;
+      document.getElementById('stat-read-percent').textContent = readPercent;
+      document.getElementById('stat-read-bar').style.width = `${readPercent}%`;
+
+      document.getElementById('count-great').textContent = greatCount;
+      document.getElementById('count-ok').textContent = okCount;
+      document.getElementById('count-review').textContent = reviewCount;
+      document.getElementById('stat-mastery-score').textContent = `習得度 ${masteryScore}%`;
+    }
+
+    // =========================================================================
+    // 5. 表示モード・フィルター制御
+    // =========================================================================
+    function setOrderMode(mode) {
+      appState.orderMode = mode;
+      saveState();
+      updateOrderButtonsUI();
+      renderCurriculum();
+    }
+
+    function updateOrderButtonsUI() {
+      const btnRec = document.getElementById('btn-order-recommended');
+      const btnBook = document.getElementById('btn-order-book');
+      if (appState.orderMode === 'recommended') {
+        btnRec.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-brand-navy text-white shadow-sm';
+        btnBook.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-brand-navy';
+      } else {
+        btnBook.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-brand-navy text-white shadow-sm';
+        btnRec.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-brand-navy';
+      }
+    }
+
+    function setFilterMode(mode) {
+      appState.filterMode = mode;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        if (btn.dataset.filter === mode) {
+          btn.className = 'filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition bg-brand-teal text-white shadow-xs';
+        } else {
+          btn.className = 'filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition bg-brand-bg text-slate-600 border border-brand-border hover:bg-slate-200';
+        }
+      });
+      renderCurriculum();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderCurriculum();
+    }
+
+    // =========================================================================
+    // 6. カリキュラム一覧の描画とインタラクション
+    // =========================================================================
+    function renderCurriculum() {
+      const container = document.getElementById('curriculum-container');
+      const searchInput = document.getElementById('search-input');
+      const query = searchInput.value.trim().toLowerCase();
+      
+      // 検索クリアボタンの表示制御
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (query.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      // ブロックの並び替え
+      const sortedBlocks = [...CURRICULUM_DATA].sort((a, b) => {
+        return appState.orderMode === 'recommended' ? a.recOrder - b.recOrder : a.bookOrder - b.bookOrder;
+      });
+
+      container.innerHTML = '';
+      let renderedCount = 0;
+
+      sortedBlocks.forEach(block => {
+        // ブロック内のアイテムをフィルタリング
+        const filteredItems = block.items.filter(item => {
+          const p = appState.progress[item.id] || {};
+          
+          // ステータスフィルター
+          if (appState.filterMode === 'unread' && p.read) return false;
+          if (appState.filterMode === 'review' && p.status !== 'review') return false;
+          if (appState.filterMode === 'practice' && !item.isPractice) return false;
+
+          // キーワード検索
+          if (query) {
+            const haystack = [
+              item.chapter,
+              item.title,
+              item.page,
+              ...(item.keywords || []),
+              item.keyPoints || '',
+              p.memo || ''
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+
+          return true;
+        });
+
+        if (filteredItems.length === 0) return;
+        renderedCount += filteredItems.length;
+
+        // ブロック進捗の計算
+        const blockTotal = block.items.length;
+        const blockRead = block.items.filter(i => (appState.progress[i.id] || {}).read).length;
+
+        // 攻略順バッジの生成
+        let stepBadge = '';
+        if (appState.orderMode === 'recommended' && block.recOrder >= 1 && block.recOrder <= 4) {
+          stepBadge = `<span class="bg-brand-teal text-white text-xs font-black px-2.5 py-0.5 rounded-md mr-2">STEP ${block.recOrder}</span>`;
+        }
+
+        const blockSection = document.createElement('section');
+        blockSection.className = 'space-y-3';
+        blockSection.innerHTML = `
+          <div class="flex flex-wrap items-baseline justify-between gap-2 px-1 border-b-2 border-brand-navy/20 pb-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-brand-navy flex items-center">
+                ${stepBadge}${escapeHtml(block.blockTitle)}
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(block.blockSubtitle)}</p>
+            </div>
+            <span class="text-xs font-bold bg-white px-2.5 py-1 rounded-full border border-brand-border text-brand-navy">
+              読了 ${blockRead} / ${blockTotal}
+            </span>
+          </div>
+          <div class="space-y-3" id="items-${block.blockId}"></div>
+        `;
+
+        container.appendChild(blockSection);
+        const itemsWrapper = blockSection.querySelector(`#items-${block.blockId}`);
+
+        filteredItems.forEach(item => {
+          const p = appState.progress[item.id] || { read: false, status: 'none', memo: '' };
+          const isOpen = !!appState.openKeys[item.id];
+
+          // カードの枠線・背景スタイル
+          const cardBg = item.isPractice ? 'bg-amber-50/60 border-amber-200' : 'bg-white border-brand-border';
+          const readBorder = p.read ? 'border-l-4 border-l-brand-teal' : 'border-l-4 border-l-slate-300';
+
+          // キーワードバッジHTML
+          const keywordsHtml = (item.keywords || []).map(kw =>
+            `<span class="inline-block bg-brand-bg text-brand-navy text-[11px] font-bold px-2 py-0.5 rounded border border-brand-border"># ${escapeHtml(kw)}</span>`
+          ).join(' ');
+
+          const card = document.createElement('article');
+          card.className = `${cardBg} ${readBorder} rounded-2xl border shadow-xs p-4 transition hover:shadow-md`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <!-- 左側：読了チェック＆タイトル -->
+              <div class="flex items-start gap-3 flex-1 min-w-0">
+                <button onclick="toggleRead('${item.id}')" aria-label="読了切替" class="mt-0.5 w-7 h-7 rounded-lg flex-shrink-0 flex items-center justify-center border-2 transition cursor-pointer ${
+                  p.read
+                    ? 'bg-brand-teal border-brand-teal text-white shadow-xs'
+                    : 'bg-white border-slate-300 text-transparent hover:border-brand-teal'
+                }">
+                  <span class="text-sm font-black">✓</span>
+                </button>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 font-bold mb-0.5">
+                    <span>${escapeHtml(item.chapter)}</span>
+                    <span class="bg-slate-100 text-slate-700 px-1.5 py-0.2 rounded font-mono">p.${escapeHtml(item.page)}</span>
+                    ${item.isPractice ? '<span class="bg-amber-200 text-amber-900 px-2 py-0.2 rounded-full text-[10px]">章末演習</span>' : ''}
+                  </div>
+                  <h3 onclick="toggleRead('${item.id}')" class="text-base sm:text-lg font-bold cursor-pointer leading-snug ${
+                    p.read ? 'text-slate-500 line-through decoration-brand-teal/50' : 'text-slate-900'
+                  }">
+                    ${escapeHtml(item.title)}
+                  </h3>
+                </div>
+              </div>
+
+              <!-- 右側：要点開閉ボタン -->
+              <button onclick="toggleKeyPoint('${item.id}')" class="flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1 ${
+                isOpen
+                  ? 'bg-brand-navy text-white border-brand-navy'
+                  : 'bg-brand-bg text-brand-navy border-brand-border hover:bg-slate-200'
+              }">
+                <span>💡 要点</span>
+                <span>${isOpen ? '▲' : '▼'}</span>
+              </button>
+            </div>
+
+            <!-- 理解度3段階評価バー -->
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-400">理解度：</span>
+              <div class="flex items-center gap-1.5 flex-1 sm:flex-initial justify-end">
+                <button onclick="setStatus('${item.id}', 'review')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                  p.status === 'review'
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                    : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'
+                }">
+                  要復習
+                </button>
+                <button onclick="setStatus('${item.id}', 'ok')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                  p.status === 'ok'
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                    : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50'
+                }">
+                  まあまあ
+                </button>
+                <button onclick="setStatus('${item.id}', 'great')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                  p.status === 'great'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+                }">
+                  バッチリ
+                </button>
+              </div>
+            </div>
+
+            <!-- 試験の要点・マイメモ（アコーディオン） -->
+            <div class="${isOpen ? 'block' : 'hidden'} mt-3 pt-3 border-t border-dashed border-brand-border space-y-3">
+              <!-- 重要キーワード -->
+              <div class="flex flex-wrap gap-1.5">
+                ${keywordsHtml}
+              </div>
+
+              <!-- 試験の要点解説 -->
+              <div class="bg-brand-bg rounded-xl p-3.5 border border-brand-border/80">
+                <div class="text-xs font-black text-brand-navy mb-1 flex items-center gap-1">
+                  <span>📌 試験の要点・暗記ポイント</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.keyPoints)}</p>
+              </div>
+
+              <!-- マイ要点・メモ入力欄 -->
+              <div>
+                <label class="block text-xs font-bold text-brand-teal mb-1">✏️ マイ要点・気づきメモ（自動保存）</label>
+                <textarea rows="2" onchange="saveItemMemo('${item.id}', this.value)" placeholder="テキストを読んで気づいたことや、間違えやすいポイントをメモ..." class="w-full p-2.5 text-xs sm:text-sm bg-white border border-brand-border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal">${escapeHtml(p.memo || '')}</textarea>
+              </div>
+            </div>
+          `;
+          itemsWrapper.appendChild(card);
+        });
+      });
+
+      if (renderedCount === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-brand-border p-8 text-center space-y-2">
+            <div class="text-3xl">📭</div>
+            <p class="font-bold text-slate-700">該当する項目が見つかりませんでした</p>
+            <p class="text-xs text-slate-500">フィルター条件や検索キーワードを変更してみてください。</p>
+          </div>
+        `;
+      }
+
+      updateDashboardStats();
+    }
+
+    // 読了トグル
+    function toggleRead(itemId) {
+      if (!appState.progress[itemId]) {
+        appState.progress[itemId] = { read: false, status: 'none', memo: '' };
+      }
+      appState.progress[itemId].read = !appState.progress[itemId].read;
+      saveState();
+      renderCurriculum();
+      if (appState.progress[itemId].read) {
+        showToast('読了チェックを入れました！');
+      }
+    }
+
+    // 理解度ステータス設定（同じボタンを押すと解除）
+    function setStatus(itemId, status) {
+      if (!appState.progress[itemId]) {
+        appState.progress[itemId] = { read: false, status: 'none', memo: '' };
+      }
+      const current = appState.progress[itemId].status;
+      appState.progress[itemId].status = current === status ? 'none' : status;
+      // 理解度を選んだら自動的に読了済みにもしておく（未読の場合）
+      if (appState.progress[itemId].status !== 'none' && !appState.progress[itemId].read) {
+        appState.progress[itemId].read = true;
+      }
+      saveState();
+      renderCurriculum();
+    }
+
+    // 要点アコーディオン個別開閉
+    function toggleKeyPoint(itemId) {
+      appState.openKeys[itemId] = !appState.openKeys[itemId];
+      saveState();
+      renderCurriculum();
+    }
+
+    // 要点アコーディオン一括開閉
+    function toggleAllKeyPoints(openFlag) {
+      CURRICULUM_DATA.forEach(block => {
+        block.items.forEach(item => {
+          appState.openKeys[item.id] = openFlag;
+        });
+      });
+      saveState();
+      renderCurriculum();
+    }
+
+    // マイメモ保存
+    function saveItemMemo(itemId, text) {
+      if (!appState.progress[itemId]) {
+        appState.progress[itemId] = { read: false, status: 'none', memo: '' };
+      }
+      appState.progress[itemId].memo = text;
+      saveState();
+      showToast('メモを保存しました');
+    }
+
+    // =========================================================================
+    // 7. 今日の要点チェック（ミニ確認クイズ）機能
+    // =========================================================================
+    function openQuizModal() {
+      currentQuizIndex = Math.floor(Math.random() * QUIZ_BANK.length);
+      renderQuizQuestion();
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuizModal() {
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const q = QUIZ_BANK[currentQuizIndex];
+      document.getElementById('quiz-progress-text').textContent = `問題 ${currentQuizIndex + 1} / ${QUIZ_BANK.length}`;
+
+      const optionsHtml = q.options.map((opt, idx) => `
+        <button onclick="checkQuizAnswer(${idx})" id="quiz-opt-${idx}" class="w-full text-left p-3.5 rounded-xl border-2 border-brand-border bg-brand-bg hover:border-brand-teal font-bold text-sm text-slate-800 transition flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-white border border-slate-300 flex items-center justify-center text-xs font-black flex-shrink-0">${idx + 1}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('quiz-body').innerHTML = `
+        <div class="space-y-3">
+          <span class="inline-block bg-brand-navy/10 text-brand-navy text-xs font-bold px-2.5 py-1 rounded-md">${escapeHtml(q.category)}</span>
+          <p class="text-base font-bold text-slate-900 leading-relaxed">${escapeHtml(q.question)}</p>
+          <div class="space-y-2 pt-1">
+            ${optionsHtml}
+          </div>
+          <div id="quiz-feedback" class="hidden mt-4 p-4 rounded-xl border text-sm leading-relaxed"></div>
+        </div>
+      `;
+    }
+
+    function checkQuizAnswer(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = QUIZ_BANK[currentQuizIndex];
+      const isCorrect = selectedIdx === q.answerIndex;
+
+      // ボタンの見た目更新
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        if (idx === q.answerIndex) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-bold text-sm text-emerald-900 flex items-center gap-2.5';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 font-bold text-sm text-rose-900 flex items-center gap-2.5';
+        } else {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 font-medium text-sm text-slate-400 flex items-center gap-2.5';
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'mt-4 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-950 text-sm leading-relaxed';
+        fb.innerHTML = `<div class="font-black text-emerald-700 mb-1">⭕ 正解！バッチリです！</div><p>${escapeHtml(q.explanation)}</p>`;
+      } else {
+        fb.className = 'mt-4 p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-950 text-sm leading-relaxed';
+        fb.innerHTML = `<div class="font-black text-rose-700 mb-1">❌ おしい！正解は「${q.answerIndex + 1}」です</div><p>${escapeHtml(q.explanation)}</p>`;
+      }
+    }
+
+    function nextQuiz() {
+      currentQuizIndex = (currentQuizIndex + 1) % QUIZ_BANK.length;
+      renderQuizQuestion();
+    }
+
+    // =========================================================================
+    // 8. JSONバックアップ＆復元機能
+    // =========================================================================
+    function openBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getBackupJsonString() {
+      const exportPayload = {
+        appName: '統計調査士 学習ナビ',
+        exportedAt: new Date().toISOString(),
+        data: appState
+      };
+      return JSON.stringify(exportPayload, null, 2);
+    }
+
+    function downloadJsonBackup() {
+      const jsonStr = getBackupJsonString();
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `toukei_study_backup_${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSONファイルをダウンロードしました');
+    }
+
+    function copyJsonBackup() {
+      const jsonStr = getBackupJsonString();
+      const textarea = document.createElement('textarea');
+      textarea.value = jsonStr;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSONデータをクリップボードにコピーしました');
+      } catch (err) {
+        showToast('⚠️ コピーに失敗しました', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('json-import-area').value = e.target.result;
+        importJsonFromText();
+      };
+      reader.readAsText(file);
+    }
+
+    function importJsonFromText() {
+      const raw = document.getElementById('json-import-area').value.trim();
+      if (!raw) {
+        showToast('⚠️ JSONデータが入力されていません', 'error');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        const targetData = parsed.data ? parsed.data : parsed;
+        if (!targetData.progress) {
+          throw new Error('Invalid format');
+        }
+        appState = {
+          ...appState,
+          ...targetData
+        };
+        saveState();
+        document.getElementById('target-date-input').value = appState.targetDate;
+        updateCountdown();
+        updateOrderButtonsUI();
+        renderCurriculum();
+        closeBackupModal();
+        showToast('学習データを復元しました！');
+      } catch (e) {
+        showToast('⚠️ JSONの形式が正しくありません', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 9. ユーティリティ（エスケープ＆トースト通知）
+    // =========================================================================
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const msgEl = document.getElementById('toast-message');
+
+      icon.textContent = type === 'error' ? '⚠️' : '✅';
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    // ページ読み込み完了時に起動
+    window.onload = function() {
+      initApp();
+    };
+  </script>
+</body>
+</html>
