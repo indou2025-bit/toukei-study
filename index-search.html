@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>索引の検索マシン（日本の公的統計・統計調査 第4版 / 162〜164p）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            editorial: {
+              bg: '#F4F6F9',
+              surface: '#FFFFFF',
+              ink: '#0F172A',
+              muted: '#475569',
+              subtle: '#94A3B8',
+              line: '#CBD5E1',
+              navy: '#1E3A5F',
+              navyHover: '#152A46',
+              accent: '#2B6CB0',
+              accentSoft: '#EBF4FF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F6F9;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-editorial-navy text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded bg-white/15 text-slate-100 tracking-wide">
+            統計調査士 逆引き
+          </span>
+          <span class="text-xs text-slate-300 font-mono">第4版 162〜164p</span>
+        </div>
+        <h1 class="text-base sm:text-xl font-bold tracking-tight mt-1">
+          索引の検索マシン（日本の公的統計・統計調査 第4版 / 162〜164p）
+        </h1>
+      </div>
+      <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-slate-300">
+        <span class="hidden md:inline">部目安: A(1-29) / B(30-61) / C(62-102) / D(103-133) / 付録(134-164)</span>
+        <button
+          type="button"
+          id="btn-reset-all"
+          class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition cursor-pointer"
+        >
+          条件リセット
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-4">
+    <!-- Search & Filter Card -->
+    <section class="bg-editorial-surface rounded-2xl border border-editorial-line p-4 sm:p-5 shadow-xs space-y-4">
+      <!-- Real-time Search Input -->
+      <div>
+        <label for="search-input" class="block text-xs font-semibold text-editorial-muted mb-1.5">
+          用語・ページ番号・キーワードで即時検索
+        </label>
+        <div class="relative flex items-center">
+          <svg class="w-5 h-5 text-editorial-subtle absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            autocomplete="off"
+            placeholder="例: 標本, ラスパイレス, 調査員, e-Stat, 104..."
+            class="w-full pl-11 pr-20 py-3 text-base bg-slate-50 border border-editorial-line rounded-xl text-editorial-ink placeholder:text-editorial-subtle focus:outline-none focus:bg-white focus:border-editorial-navy focus:ring-2 focus:ring-editorial-navy/20 transition"
+          />
+          <button
+            type="button"
+            id="btn-clear-search"
+            class="hidden right-3 absolute px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition cursor-pointer"
+          >
+            クリア
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Searches History -->
+      <div id="history-container" class="hidden pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-semibold text-editorial-muted">最近の検索履歴</span>
+          <button
+            type="button"
+            id="btn-clear-history"
+            class="text-xs text-editorial-muted hover:text-editorial-ink underline cursor-pointer"
+          >
+            履歴を削除
+          </button>
+        </div>
+        <div id="history-pills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Kana / Alphabet Filter Pills -->
+      <div>
+        <div class="text-xs font-semibold text-editorial-muted mb-2">行・アルファベット絞り込み</div>
+        <div id="kana-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Quick Study Keyword Filter Chips -->
+      <div>
+        <div class="text-xs font-semibold text-editorial-muted mb-2">試験対策クイックテーマ</div>
+        <div id="topic-chips" class="flex flex-wrap gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Header & Part Legend -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
+      <div class="flex items-center gap-2">
+        <span id="match-count" class="text-sm font-bold text-editorial-ink">0件ヒット</span>
+        <span id="active-filter-summary" class="text-xs text-editorial-muted"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-editorial-muted">
+        <span class="font-semibold">部目安:</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 font-mono">A:1-29p</span>
+        <span class="px-1.5 py-0.5 rounded bg-blue-100/80 text-blue-900 font-mono">B:30-61p</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-100/80 text-emerald-900 font-mono">C:62-102p</span>
+        <span class="px-1.5 py-0.5 rounded bg-amber-100/80 text-amber-900 font-mono">D:103-133p</span>
+        <span class="px-1.5 py-0.5 rounded bg-purple-100/80 text-purple-900 font-mono">付録:134-164p</span>
+      </div>
+    </div>
+
+    <!-- Results List -->
+    <section id="results-container" class="space-y-2.5">
+      <!-- Populated by JS -->
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-editorial-ink text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 max-w-[90vw]"
+  >
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-text">コピーしました</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 索引データ（『日本の公的統計・統計調査 第4版』162〜164ページ）
+    // =========================================================================
+    const INDEX_ENTRIES = [
+      // 〈あ〉
+      { term: 'アクチュアル方式', group: 'あ', pages: [73] },
+      { term: 'アフターコード', group: 'あ', pages: [46] },
+      { term: '一次統計', group: 'あ', pages: [3, 4] },
+      { term: '一般統計', group: 'あ', pages: [4, 8, 10, 20, 25, 26, 35, 52, 57, 60] },
+      { term: '一般統計調査', group: 'あ', pages: [4, 8, 10, 20, 26, 52, 57] },
+      { term: '移動平均', group: 'あ', pages: [120, 121] },
+      { term: '医療施設静態調査', group: 'あ', pages: [13, 14] },
+      { term: '医療施設統計', group: 'あ', pages: [11, 12, 13, 24, 27, 134] },
+      { term: '医療施設動態調査', group: 'あ', pages: [13, 14] },
+      { term: 'インプリシット・デフレーター', group: 'あ', pages: [125] },
+      { term: 'ウェブ調査', group: 'あ', pages: [50, 51, 58] },
+      { term: '横断調査', group: 'あ', pages: [4, 86] },
+      { term: 'オーダーメード集計', group: 'あ', pages: [16, 19, 20, 21] },
+      { term: 'オフコードチェック', group: 'あ', pages: [51] },
+      { term: 'オンライン調査', group: 'あ', pages: [33, 86, 116] },
+
+      // 〈か〉
+      { term: '階級', group: 'か', pages: [68, 103, 104] },
+      { term: '海面漁業生産統計', group: 'か', pages: [11, 12, 17, 34, 134] },
+      { term: '科学技術研究統計', group: 'か', pages: [11, 134] },
+      { term: '家計調査', group: 'か', pages: [13, 14, 17, 34, 75, 76, 78, 79, 81, 96, 101] },
+      { term: '家計統計', group: 'か', pages: [11, 75, 78, 134] },
+      { term: '加工統計', group: 'か', pages: [3, 4, 9, 13, 24, 28, 81, 134, 136] },
+      { term: 'ガス事業生産動態統計', group: 'か', pages: [12, 13, 14, 24, 52, 134] },
+      { term: '学校基本調査', group: 'か', pages: [13, 14, 15, 17, 34, 40, 57, 60, 93, 100] },
+      { term: '学校基本統計', group: 'か', pages: [12, 136] },
+      { term: '学校教員統計', group: 'か', pages: [12, 13, 14, 15, 34, 136] },
+      { term: '学校保健統計', group: 'か', pages: [12, 13, 14, 34, 55, 59, 136] },
+      { term: '患者調査', group: 'か', pages: [13, 14, 17, 34] },
+      { term: '患者統計', group: 'か', pages: [11, 12, 134] },
+      { term: '完全失業率', group: 'か', pages: [45, 73, 74] },
+      { term: '官庁統計', group: 'か', pages: [3] },
+      { term: '基幹統計', group: 'か', pages: [4, 8, 9, 10, 11, 13, 14, 20, 24, 25, 26, 27, 28, 29, 31, 32, 33, 35, 44, 52, 54, 55, 57, 62, 94, 95, 98, 100, 134, 136] },
+      { term: '基幹統計調査', group: 'か', pages: [4, 8, 10, 11, 13, 14, 20, 31, 32, 33, 52, 54, 55, 57, 62, 98] },
+      { term: '企業物価指数', group: 'か', pages: [81, 82, 92, 97, 98, 101, 125] },
+      { term: '季節性', group: 'か', pages: [119, 120, 121] },
+      { term: '季節調整', group: 'か', pages: [43, 94, 119, 120, 121] },
+      { term: '季節変動', group: 'か', pages: [119, 120, 121] },
+      { term: '牛乳乳製品統計', group: 'か', pages: [11, 12, 13, 14, 15, 34, 57, 60, 134] },
+      { term: '寄与度', group: 'か', pages: [37, 121, 122, 123, 127, 131] },
+      { term: '供給・使用表', group: 'か', pages: [89] },
+      { term: '共分散', group: 'か', pages: [115, 131] },
+      { term: '業務統計', group: 'か', pages: [2, 3, 4, 9, 13, 27, 34, 64, 134, 136] },
+      { term: '漁業構造統計', group: 'か', pages: [11, 12, 134] },
+      { term: '漁業センサス', group: 'か', pages: [13, 14, 17, 34, 134] },
+      { term: 'クロスチェック', group: 'か', pages: [51] },
+      { term: '傾向変動', group: 'か', pages: [119, 120] },
+      { term: '景気動向指数', group: 'か', pages: [6, 94] },
+      { term: '経済構造実態調査', group: 'か', pages: [13, 22, 23, 34, 83, 85, 86, 137] },
+      { term: '経済構造統計', group: 'か', pages: [12, 13, 83, 136] },
+      { term: '経済産業省企業活動基本調査', group: 'か', pages: [13, 14, 17] },
+      { term: '経済産業省企業活動基本統計', group: 'か', pages: [12, 134] },
+      { term: '経済産業省生産動態統計', group: 'か', pages: [12, 13, 14, 52, 134] },
+      { term: '経済産業省特定業種石油等消費統計', group: 'か', pages: [12, 13, 14, 134] },
+      { term: '経済センサス-活動調査', group: 'か', pages: [83, 86] },
+      { term: '経済センサス-基礎調査', group: 'か', pages: [13, 83] },
+      { term: '経済波及効果分析', group: 'か', pages: [6, 13, 89, 90, 91] },
+      { term: '経常調査', group: 'か', pages: [5] },
+      { term: '系統抽出法', group: 'か', pages: [48, 49] },
+      { term: '月例経済報告', group: 'か', pages: [6] },
+      { term: 'ケトレー', group: 'か', pages: [1] },
+      { term: '建設工事統計', group: 'か', pages: [12, 34, 136] },
+      { term: '建設工事受注動態統計調査', group: 'か', pages: [13, 14] },
+      { term: '建築着工統計', group: 'か', pages: [12, 13, 14, 15, 17, 34, 96, 101, 136] },
+      { term: '工業統計', group: 'か', pages: [13, 23, 83, 85, 137] },
+      { term: '鉱工業指数', group: 'か', pages: [12, 13, 86, 88, 134] },
+      { term: '構成比', group: 'か', pages: [38, 49, 121, 122] },
+      { term: '構造調査', group: 'か', pages: [4, 13, 14, 17, 18, 34, 76, 134] },
+      { term: '構造統計', group: 'か', pages: [4, 11, 12, 13, 24, 27, 28, 31, 32, 33, 42, 85, 86, 89, 90, 91, 92, 94, 100, 128] },
+      { term: '小売物価統計', group: 'か', pages: [11, 13, 14, 34, 55, 57, 59, 80, 81, 134] },
+      { term: '港湾調査', group: 'か', pages: [13, 14, 15, 34, 136] },
+      { term: '港湾統計', group: 'か', pages: [12, 136] },
+      { term: '国際統計分類', group: 'か', pages: [43] },
+      { term: '国勢調査', group: 'か', pages: [3, 5, 6, 11, 13, 14, 17, 18, 19, 24, 26, 34, 43, 45, 46, 47, 49, 51, 52, 54, 58, 62, 63, 64, 65, 68, 69, 70, 71, 76, 78, 93, 96, 98, 99, 100, 101, 102, 135] },
+      { term: '国勢統計', group: 'か', pages: [4, 9, 10, 11, 13, 26, 27, 28, 62, 95, 134] },
+      { term: '国内総生産', group: 'か', pages: [85, 90, 91, 94, 100, 128] },
+      { term: '国民経済計算', group: 'か', pages: [4, 6, 9, 11, 13, 27, 28, 31, 32, 33, 42, 85, 86, 89, 90, 91, 92, 94, 100, 125, 134] },
+      { term: '国民生活基礎調査', group: 'か', pages: [13, 14, 18, 34, 57, 76, 93, 96, 100, 101, 129, 130] },
+      { term: '国民生活基礎統計', group: 'か', pages: [11, 76, 95, 134] },
+      { term: '個人企業経済調査', group: 'か', pages: [13, 14, 93] },
+      { term: '個人企業経済統計', group: 'か', pages: [11, 134] },
+
+      // 〈さ〉
+      { term: '在庫指数', group: 'さ', pages: [86, 88] },
+      { term: '最頻値', group: 'さ', pages: [110, 111, 112, 113, 126, 130] },
+      { term: '作物統計', group: 'さ', pages: [11, 12, 34, 134] },
+      { term: '産業分類', group: 'さ', pages: [22, 31, 41, 42, 43, 56, 71, 72, 84, 85, 86] },
+      { term: '産業連関表', group: 'さ', pages: [12, 13, 23, 33, 42, 89] },
+      { term: '算術平均', group: 'さ', pages: [110] },
+      { term: '散布図', group: 'さ', pages: [114, 115, 118, 128] },
+      { term: 'シーケンスチェック', group: 'さ', pages: [51] },
+      { term: '自記式', group: 'さ', pages: [45, 58, 61] },
+      { term: '事業所', group: 'さ', pages: [9, 10, 11, 12, 14, 16, 19, 22, 23, 26, 33, 41, 42, 44, 45, 48, 53, 56, 60, 62, 69, 71, 72, 80, 83, 84, 85, 86, 87, 88, 126, 128, 134, 135, 136, 137] },
+      { term: '事業所母集団データベース', group: 'さ', pages: [16, 19, 22, 23, 72, 86] },
+      { term: '時系列データ', group: 'さ', pages: [37, 116, 120] },
+      { term: '実質値', group: 'さ', pages: [92, 123] },
+      { term: '疾病・傷害及び死因分類', group: 'さ', pages: [41, 42] },
+      { term: 'ジニ係数', group: 'さ', pages: [104, 106, 107, 108, 109, 126, 127, 131] },
+      { term: '自動車輸送統計', group: 'さ', pages: [12, 34, 136] },
+      { term: '四分位数', group: 'さ', pages: [105, 130] },
+      { term: '社会教育統計', group: 'さ', pages: [12, 136] },
+      { term: '社会・人口統計体系', group: 'さ', pages: [38, 69] },
+      { term: '社会生活基本統計', group: 'さ', pages: [11, 77, 134] },
+      { term: '社会保障費用統計', group: 'さ', pages: [11, 12, 13, 24, 27, 134] },
+      { term: '周期調査', group: 'さ', pages: [5] },
+      { term: '就業構造基本調査', group: 'さ', pages: [13, 14, 17, 18, 34, 49, 70, 73, 93] },
+      { term: '就業構造基本統計', group: 'さ', pages: [11, 70, 134] },
+      { term: '従業者', group: 'さ', pages: [42, 45, 71, 73, 84, 85, 86, 101] },
+      { term: '住宅・土地統計', group: 'さ', pages: [11, 14, 17, 18, 34, 93, 98, 134] },
+      { term: '縦断調査', group: 'さ', pages: [4, 5] },
+      { term: '集中型', group: 'さ', pages: [28, 30] },
+      { term: '集落抽出法', group: 'さ', pages: [48] },
+      { term: '守秘義務', group: 'さ', pages: [9, 18, 52] },
+      { term: '循環変動', group: 'さ', pages: [119, 120] },
+      { term: '商業統計調査', group: 'さ', pages: [13, 83, 85] },
+      { term: '商業動態統計', group: 'さ', pages: [12, 13, 14, 134] },
+      { term: '消費者物価指数', group: 'さ', pages: [5, 80, 81, 82, 92, 97, 98, 101, 123, 124, 125, 127, 131] },
+      { term: '職業分類', group: 'さ', pages: [41, 42, 43] },
+      { term: '人口推計', group: 'さ', pages: [11, 13, 14, 28, 62, 63, 64, 95, 100, 134] },
+      { term: '人口動態調査', group: 'さ', pages: [11, 13, 14, 17, 34, 63, 93, 99, 100] },
+      { term: '人口動態統計', group: 'さ', pages: [11, 13, 62, 63, 95, 134] },
+      { term: '人口ピラミッド', group: 'さ', pages: [66, 67, 98, 99, 102] },
+      { term: '審査', group: 'さ', pages: [17, 18, 22, 31, 51, 56, 58, 59, 60] },
+      { term: '杉亨二', group: 'さ', pages: [2, 64] },
+      { term: 'ストック統計', group: 'さ', pages: [4] },
+      { term: '生産物分類', group: 'さ', pages: [42] },
+      { term: '静態統計', group: 'さ', pages: [4, 62] },
+      { term: '政府統計', group: 'さ', pages: [3, 17, 18, 27, 28, 35, 39, 42, 57, 60, 89] },
+      { term: '生命表', group: 'さ', pages: [1, 11, 12, 13, 134] },
+      { term: '石油製品需給動態統計', group: 'さ', pages: [12, 14, 134] },
+      { term: '世帯', group: 'さ', pages: [11, 14, 33, 44, 45, 46, 47, 49, 51, 53, 56, 62, 63, 65, 66, 70, 71, 75, 76, 77, 78, 79, 80, 81, 100, 106, 107, 129, 130, 132, 134, 135] },
+      { term: '船員労働統計', group: 'さ', pages: [12, 13, 14, 134, 136] },
+      { term: '前期比増減率', group: 'さ', pages: [120, 121, 122, 124] },
+      { term: '全国家計構造調査', group: 'さ', pages: [13, 14, 17, 18, 34, 76] },
+      { term: '全国家計構造統計', group: 'さ', pages: [11, 13, 134] },
+      { term: '全国消費実態調査', group: 'さ', pages: [17, 18, 76] },
+      { term: '全数調査', group: 'さ', pages: [2, 4, 11, 14, 22, 47, 58, 60, 63, 96, 101] },
+      { term: '前年同期比', group: 'さ', pages: [120, 122] },
+      { term: '層化多段抽出法', group: 'さ', pages: [48, 49] },
+      { term: '層化抽出法', group: 'さ', pages: [48, 49] },
+      { term: '相関係数', group: 'さ', pages: [96, 114, 115, 128, 131] },
+      { term: '造船造機統計調査', group: 'さ', pages: [14, 15, 136] },
+      { term: '総務省統計局', group: 'さ', pages: [5, 19, 23, 30, 35, 54, 57, 62, 64, 68, 69, 70, 71, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 88, 100] },
+
+      // 〈た〉
+      { term: '対数グラフ', group: 'た', pages: [118] },
+      { term: '代表性', group: 'た', pages: [6, 47, 48, 60, 81] },
+      { term: '代表値', group: 'た', pages: [104, 107, 110, 112] },
+      { term: '他記式', group: 'た', pages: [45, 46, 58, 61] },
+      { term: '多段抽出法', group: 'た', pages: [48, 49] },
+      { term: '単記式', group: 'た', pages: [46, 58] },
+      { term: '単純無作為抽出法', group: 'た', pages: [48] },
+      { term: '地域メッシュ統計', group: 'た', pages: [69, 96, 101] },
+      { term: '地方公務員給与実態調査', group: 'た', pages: [14, 15, 17, 34] },
+      { term: '地方公務員給与実態統計', group: 'た', pages: [11, 134] },
+      { term: '中央値', group: 'た', pages: [105, 110, 111, 112, 113, 126, 128, 129, 130, 132] },
+      { term: '中央統計委員会', group: 'た', pages: [3] },
+      { term: '調査員調査', group: 'た', pages: [22, 34, 50, 52, 57, 85] },
+      { term: '調査時期', group: 'た', pages: [44, 45, 62, 63, 64, 70, 71, 72, 75, 76, 77, 80, 84, 85, 86, 87] },
+      { term: '調査単位', group: 'た', pages: [44, 45, 46, 47, 48, 49] },
+      { term: '調査統計', group: 'た', pages: [3, 4, 13, 17, 26, 27, 31, 134] },
+      { term: '調査母集団', group: 'た', pages: [47, 48] },
+      { term: '賃金構造基本統計', group: 'た', pages: [11, 12, 13, 14, 17, 18, 34, 57, 71, 134] },
+      { term: '適正管理義務', group: 'た', pages: [9, 18] },
+      { term: '鉄道車両等生産動態統計', group: 'た', pages: [12, 13, 14, 15, 24, 34, 136] },
+      { term: '典型法', group: 'た', pages: [48, 49] },
+      { term: '統計委員会', group: 'た', pages: [3, 7, 8, 9, 10, 11, 32, 55, 57] },
+      { term: '統計学', group: 'た', pages: [1, 12, 36, 113, 114, 136] },
+      { term: '統計行政', group: 'た', pages: [7, 31] },
+      { term: '統計基準', group: 'た', pages: [31, 32, 33, 41, 42, 43] },
+      { term: '統計資料', group: 'た', pages: [1, 9] },
+      { term: '統計集団', group: 'た', pages: [45] },
+      { term: '統計調査員', group: 'た', pages: [33, 50, 52, 53, 54, 55, 57, 93, 100] },
+      { term: '統計調査士', group: 'た', pages: [28, 59, 60, 61, 99, 100, 101, 102, 131, 132] },
+      { term: '統計的推論', group: 'た', pages: [47, 48] },
+      { term: '統計法', group: 'た', pages: [1, 3, 4, 5, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 28, 29, 31, 32, 34, 35, 41, 42, 52, 55, 57, 60, 62] },
+      { term: '統計法改正', group: 'た', pages: [15, 19, 20, 31] },
+      { term: '動向調査', group: 'た', pages: [4, 17, 83, 85, 96] },
+      { term: '動態統計', group: 'た', pages: [4, 9, 10, 11, 12, 13, 14, 24, 34, 52, 57, 62, 63, 88, 95, 134, 136] },
+      { term: 'トータルチェック', group: 'た', pages: [52] },
+      { term: '特定サービス産業実態統計', group: 'た', pages: [13] },
+      { term: '匿名データ', group: 'た', pages: [17, 18, 19, 20, 21, 25] },
+      { term: '度数分布', group: 'た', pages: [103] },
+      { term: '度数分布表', group: 'た', pages: [103, 104, 105, 107, 109, 111, 126] },
+      { term: '特化係数', group: 'た', pages: [38] },
+      { term: '留め置き調査', group: 'た', pages: [45, 50, 53, 54, 58, 64] },
+
+      // 〈な〉
+      { term: '内航船舶輸送統計', group: 'な', pages: [12, 13, 14, 34, 136] },
+      { term: 'ナイチンゲール', group: 'な', pages: [2] },
+      { term: '二次統計', group: 'な', pages: [3, 4] },
+      { term: '二次的利用制度', group: 'な', pages: [14, 15, 16, 19] },
+      { term: '日本標準産業分類', group: 'な', pages: [41, 43, 56, 71, 72, 84, 85, 86, 134] },
+      { term: '日本標準職業分類', group: 'な', pages: [41, 42, 43] },
+      { term: '農業経営統計', group: 'な', pages: [11, 12, 13, 14, 17, 34, 134] },
+      { term: '農業構造統計', group: 'な', pages: [11, 12, 134] },
+      { term: '農林業センサス', group: 'な', pages: [13, 14, 17, 34, 93, 134] },
+
+      // 〈は〉
+      { term: 'パーシェ指数', group: 'は', pages: [124, 125, 127, 131] },
+      { term: '箱ひげ図', group: 'は', pages: [103, 105, 128] },
+      { term: 'パネル調査', group: 'は', pages: [5] },
+      { term: 'ハレー', group: 'は', pages: [1] },
+      { term: 'ヒストグラム', group: 'は', pages: [103, 104, 105, 128, 129, 130, 132] },
+      { term: '非標本誤差', group: 'は', pages: [47, 58, 60] },
+      { term: '標準偏差', group: 'は', pages: [111, 112, 113, 115, 126] },
+      { term: '標本', group: 'は', pages: [2, 4, 11, 14, 22, 47, 48, 49, 58, 60, 61, 63, 71, 72, 75, 76, 86, 96, 134, 136] },
+      { term: '標本調査', group: 'は', pages: [2, 4, 11, 14, 22, 47, 49, 58, 60, 75, 86, 87, 96, 134] },
+      { term: 'フィッシャー', group: 'は', pages: [2] },
+      { term: '不規則変動', group: 'は', pages: [119, 120] },
+      { term: 'プリコード', group: 'は', pages: [46] },
+      { term: 'フロー統計', group: 'は', pages: [4] },
+      { term: '分散', group: 'は', pages: [2, 26, 28, 30, 111, 112, 113, 115, 128, 131, 132] },
+      { term: '分散型', group: 'は', pages: [2, 26, 28, 30] },
+      { term: '分散分析', group: 'は', pages: [2] },
+      { term: '平均偏差', group: 'は', pages: [111] },
+      { term: 'ペティ', group: 'は', pages: [1] },
+      { term: '偏差', group: 'は', pages: [111] },
+      { term: '変動係数', group: 'は', pages: [112, 126] },
+      { term: '法人企業統計', group: 'は', pages: [12, 13, 14, 17, 31, 34, 55, 59, 87, 136] },
+      { term: '法人土地・建物統計', group: 'は', pages: [12, 136] },
+      { term: 'ホームメイドインフレーション', group: 'は', pages: [124] },
+
+      // 〈ま〉
+      { term: '毎月勤労統計', group: 'ま', pages: [9, 10, 11, 13, 14, 17, 34, 72, 134] },
+      { term: '毎月勤労統計調査', group: 'ま', pages: [9, 10, 13, 14, 17, 34, 72, 134] },
+      { term: '民間給与実態統計', group: 'ま', pages: [12, 13, 14, 34, 55, 136] },
+      { term: '民間統計', group: 'ま', pages: [3] },
+      { term: '無作為抽出法', group: 'ま', pages: [47, 48] },
+      { term: '名目値', group: 'ま', pages: [92, 123] },
+      { term: '木材統計', group: 'ま', pages: [11, 12, 13, 14, 17, 34, 134] },
+
+      // 〈や〉
+      { term: '薬事工業生産動態統計', group: 'や', pages: [11, 12, 13, 14, 15, 34, 57, 134] },
+      { term: '有意抽出法', group: 'や', pages: [47, 48, 49] },
+      { term: 'ユージュアル方式', group: 'や', pages: [73] },
+      { term: '郵送調査', group: 'や', pages: [45, 50, 58, 86] },
+
+      // 〈ら〉
+      { term: 'ラスパイレス指数', group: 'ら', pages: [124, 125, 127, 131] },
+      { term: '利用制限', group: 'ら', pages: [18] },
+      { term: 'リモートアクセス', group: 'ら', pages: [15, 16] },
+      { term: '累積相対度数', group: 'ら', pages: [103, 104, 106, 108, 109] },
+      { term: '累積度数', group: 'ら', pages: [103, 104] },
+      { term: 'レオンチェフ', group: 'ら', pages: [2, 90] },
+      { term: '連記式', group: 'ら', pages: [46, 58] },
+      { term: 'レンジチェック', group: 'ら', pages: [51] },
+      { term: '労働力調査', group: 'ら', pages: [13, 14, 17, 18, 34, 45, 46, 47, 70, 73, 74, 96, 101] },
+      { term: '労働力統計', group: 'ら', pages: [11, 13, 24, 70, 134] },
+      { term: 'ローレンツ曲線', group: 'ら', pages: [104, 106, 107, 108, 109, 126, 127, 131] },
+
+      // 〈わ〉
+      { term: '割当法', group: 'わ', pages: [48, 49] },
+
+      // 〈アルファベット〉
+      { term: 'CPI', group: 'A-Z', pages: [5, 80, 81, 125] },
+      { term: 'e-Stat', group: 'A-Z', pages: [19, 27, 35, 36, 38, 57, 60] },
+      { term: 'GDP デフレーター', group: 'A-Z', pages: [92, 123, 124, 125] },
+      { term: 'GIS', group: 'A-Z', pages: [35, 38, 57] },
+      { term: 'Japan Dashboard', group: 'A-Z', pages: [37] },
+      { term: 'miripo', group: 'A-Z', pages: [16, 19] }
+    ];
+
+    // =========================================================================
+    // 2. フィルター定義とクイックテーマ設定
+    // =========================================================================
+    const KANA_GROUPS = ['すべて', 'あ', 'か', 'さ', 'た', 'な', 'は', 'ま', 'や', 'ら', 'わ', 'A-Z'];
+
+    const QUICK_TOPICS = [
+      {
+        id: 'kikan',
+        label: '基幹統計・法規',
+        matcher: (item) => /基幹統計|一般統計|統計法|守秘義務|匿名データ|オーダーメード|二次的利用|統計委員会/.test(item.term)
+      },
+      {
+        id: 'sampling',
+        label: '標本・抽出・誤差',
+        matcher: (item) => /標本|抽出|全数調査|典型法|割当法|母集団|代表性|審査|チェック|自記式|他記式|プリコード|アフターコード/.test(item.term)
+      },
+      {
+        id: 'surveyor',
+        label: '調査員・調査方法',
+        matcher: (item) => /調査員|留め置き|郵送調査|オンライン調査|ウェブ調査|調査時期|調査単位|集中型|分散型/.test(item.term)
+      },
+      {
+        id: 'index',
+        label: '指数・物価・時系列',
+        matcher: (item) => /指数|デフレーター|CPI|名目値|実質値|季節|移動平均|寄与度|変化率|増減率|前年同期比|時系列/.test(item.term)
+      },
+      {
+        id: 'analysis',
+        label: '集計・分布・グラフ',
+        matcher: (item) => /度数|ヒストグラム|箱ひげ図|ローレンツ|ジニ係数|平均値|算術平均|中央値|最頻値|四分位数|分散|偏差|変動係数|相関係数|散布図|代表値|特化係数|メッシュ|GIS|e-Stat/.test(item.term)
+      },
+      {
+        id: 'welfare',
+        label: '福祉・医療・生活・人口',
+        matcher: (item) => /医療|患者|社会保障|国民生活基礎|家計|人口|世帯|労働力|就業構造|賃金|疾病/.test(item.term)
+      }
+    ];
+
+    const HISTORY_STORAGE_KEY = 'toukei_index_search_history_v1';
+    const MAX_HISTORY = 8;
+
+    // =========================================================================
+    // 3. アプリケーション状態
+    // =========================================================================
+    const state = {
+      query: '',
+      selectedGroup: 'すべて',
+      selectedTopic: null,
+      history: []
+    };
+
+    // =========================================================================
+    // 4. ページ番号から教科書の部（A〜D・付録）を判定するヘルパー
+    // =========================================================================
+    function getPartInfo(page) {
+      if (page >= 1 && page <= 29) {
+        return { code: 'A', label: 'A', badgeClass: 'bg-slate-200 text-slate-800 border-slate-300' };
+      }
+      if (page >= 30 && page <= 61) {
+        return { code: 'B', label: 'B', badgeClass: 'bg-blue-100 text-blue-900 border-blue-200' };
+      }
+      if (page >= 62 && page <= 102) {
+        return { code: 'C', label: 'C', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200' };
+      }
+      if (page >= 103 && page <= 133) {
+        return { code: 'D', label: 'D', badgeClass: 'bg-amber-100 text-amber-900 border-amber-200' };
+      }
+      return { code: '付録', label: '付録', badgeClass: 'bg-purple-100 text-purple-900 border-purple-200' };
+    }
+
+    // テキスト中の検索クエリをハイライトする安全なHTML生成
+    function highlightText(text, query) {
+      const escapedText = escapeHtml(text);
+      const trimmed = query.trim();
+      if (!trimmed) return escapedText;
+
+      // 数字のみの検索の場合は用語自体にはハイライトを付けない
+      if (/^\d+$/.test(trimmed)) return escapedText;
+
+      const escapedQuery = escapeRegExp(trimmed);
+      const regex = new RegExp(`(${escapedQuery})`, 'gi');
+      return escapedText.replace(regex, '<mark class="bg-amber-200 text-slate-950 font-semibold px-0.5 rounded">$1</mark>');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // =========================================================================
+    // 5. 検索履歴（localStorage）管理
+    // =========================================================================
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.history = parsed.slice(0, MAX_HISTORY);
+          }
+        }
+      } catch (err) {
+        state.history = [];
+      }
+    }
+
+    function saveHistoryTerm(term) {
+      const clean = term.trim();
+      if (clean.length < 1) return;
+      state.history = [clean, ...state.history.filter((item) => item !== clean)].slice(0, MAX_HISTORY);
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.history));
+      } catch (err) {
+        // ストレージ制限時は無視
+      }
+      renderHistory();
+    }
+
+    function clearHistory() {
+      state.history = [];
+      try {
+        localStorage.removeItem(HISTORY_STORAGE_KEY);
+      } catch (err) {
+        // 無視
+      }
+      renderHistory();
+      showToast('検索履歴を削除しました');
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-container');
+      const pillsEl = document.getElementById('history-pills');
+      if (!state.history.length) {
+        container.classList.add('hidden');
+        pillsEl.innerHTML = '';
+        return;
+      }
+      container.classList.remove('hidden');
+      pillsEl.innerHTML = state.history
+        .map(
+          (term) => `
+          <button
+            type="button"
+            data-history-term="${escapeHtml(term)}"
+            class="history-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+          >
+            ${escapeHtml(term)}
+          </button>
+        `
+        )
+        .join('');
+
+      pillsEl.querySelectorAll('.history-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const term = btn.getAttribute('data-history-term') || '';
+          const input = document.getElementById('search-input');
+          input.value = term;
+          state.query = term;
+          updateClearButton();
+          renderResults();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. フィルターUI描画とフィルタリング処理
+    // =========================================================================
+    function renderKanaPills() {
+      const container = document.getElementById('kana-pills');
+      container.innerHTML = KANA_GROUPS.map((group) => {
+        const active = state.selectedGroup === group;
+        const label = group === 'A-Z' ? 'A-Z' : group;
+        return `
+          <button
+            type="button"
+            data-group="${escapeHtml(group)}"
+            class="kana-pill shrink-0 min-w-[44px] h-9 px-3 rounded-full text-sm font-semibold border transition cursor-pointer ${
+              active
+                ? 'bg-editorial-navy text-white border-editorial-navy shadow-2xs'
+                : 'bg-white text-editorial-muted border-editorial-line hover:bg-slate-100 hover:text-editorial-ink'
+            }"
+          >
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.kana-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedGroup = btn.getAttribute('data-group') || 'すべて';
+          renderKanaPills();
+          renderResults();
+        });
+      });
+    }
+
+    function renderTopicChips() {
+      const container = document.getElementById('topic-chips');
+      container.innerHTML = QUICK_TOPICS.map((topic) => {
+        const active = state.selectedTopic === topic.id;
+        return `
+          <button
+            type="button"
+            data-topic="${escapeHtml(topic.id)}"
+            class="topic-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              active
+                ? 'bg-editorial-accent text-white border-editorial-accent shadow-2xs'
+                : 'bg-slate-50 text-editorial-ink border-editorial-line hover:bg-editorial-accentSoft hover:border-editorial-accent/50'
+            }"
+          >
+            ${escapeHtml(topic.label)}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.topic-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-topic');
+          state.selectedTopic = state.selectedTopic === id ? null : id;
+          renderTopicChips();
+          renderResults();
+        });
+      });
+    }
+
+    function getFilteredEntries() {
+      const q = state.query.trim().toLowerCase();
+      const isNumericQuery = /^\d+$/.test(q);
+      const topicObj = state.selectedTopic
+        ? QUICK_TOPICS.find((t) => t.id === state.selectedTopic)
+        : null;
+
+      return INDEX_ENTRIES.filter((entry) => {
+        if (state.selectedGroup !== 'すべて' && entry.group !== state.selectedGroup) {
+          return false;
+        }
+        if (topicObj && !topicObj.matcher(entry)) {
+          return false;
+        }
+        if (!q) return true;
+
+        if (isNumericQuery) {
+          const targetPage = Number(q);
+          return entry.pages.includes(targetPage) || entry.pages.some((p) => String(p).startsWith(q));
+        }
+
+        return (
+          entry.term.toLowerCase().includes(q) ||
+          entry.group.toLowerCase().includes(q) ||
+          entry.pages.join(',').includes(q)
+        );
+      });
+    }
+
+    function renderResults() {
+      const filtered = getFilteredEntries();
+      const container = document.getElementById('results-container');
+      const countEl = document.getElementById('match-count');
+      const summaryEl = document.getElementById('active-filter-summary');
+
+      countEl.textContent = `${filtered.length}件ヒット`;
+
+      const parts = [];
+      if (state.selectedGroup !== 'すべて') {
+        parts.push(state.selectedGroup === 'A-Z' ? 'アルファベット' : `「${state.selectedGroup}」行`);
+      }
+      if (state.selectedTopic) {
+        const found = QUICK_TOPICS.find((t) => t.id === state.selectedTopic);
+        if (found) parts.push(`テーマ: ${found.label}`);
+      }
+      if (state.query.trim()) {
+        parts.push(`検索: "${state.query.trim()}"`);
+      }
+      summaryEl.textContent = parts.length ? `（${parts.join(' / ')}）` : `（全${INDEX_ENTRIES.length}語）`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-editorial-surface rounded-2xl border border-editorial-line p-8 text-center">
+            <p class="text-base font-semibold text-editorial-ink">一致する索引項目が見つかりませんでした</p>
+            <p class="text-sm text-editorial-muted mt-1">別のキーワードや行・テーマをお試しください。</p>
+            <button
+              type="button"
+              id="btn-empty-reset"
+              class="mt-4 px-4 py-2 rounded-xl bg-editorial-navy text-white text-sm font-semibold hover:bg-editorial-navyHover transition cursor-pointer"
+            >
+              すべての条件をリセット
+            </button>
+          </div>
+        `;
+        const emptyReset = document.getElementById('btn-empty-reset');
+        if (emptyReset) {
+          emptyReset.addEventListener('click', resetAllFilters);
+        }
+        return;
+      }
+
+      const trimmedQuery = state.query.trim();
+      const isNumericQuery = /^\d+$/.test(trimmedQuery);
+
+      container.innerHTML = filtered
+        .map((entry, idx) => {
+          const groupDisplay = entry.group === 'A-Z' ? 'A-Z' : entry.group;
+          const pagesHtml = entry.pages
+            .map((p) => {
+              const part = getPartInfo(p);
+              const isMatchedPage = isNumericQuery && String(p) === trimmedQuery;
+              const pageHighlight = isMatchedPage
+                ? 'ring-2 ring-editorial-navy bg-amber-100 text-slate-950 font-bold'
+                : 'bg-slate-100 text-slate-800 hover:bg-slate-200';
+              return `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-mono ${pageHighlight} transition">
+                  <span>${p}</span>
+                  <span class="px-1 py-0.2 rounded text-[10px] font-sans font-semibold border ${part.badgeClass}">${part.label}</span>
+                </span>
+              `;
+            })
+            .join('');
+
+          const copyPayload = `${entry.term}（p.${entry.pages.join(', ')}）`;
+
+          return `
+            <article class="bg-editorial-surface rounded-xl border border-editorial-line hover:border-slate-400 p-3.5 sm:px-4 sm:py-3.5 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="min-w-0 flex-1 space-y-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center justify-center w-7 h-6 rounded-md text-xs font-bold bg-editorial-navy/10 text-editorial-navy shrink-0">
+                    ${escapeHtml(groupDisplay)}
+                  </span>
+                  <h2 class="text-base sm:text-[17px] font-bold text-editorial-ink leading-snug">
+                    ${highlightText(entry.term, state.query)}
+                  </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-medium text-editorial-muted mr-0.5">掲載頁:</span>
+                  ${pagesHtml}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end shrink-0">
+                <button
+                  type="button"
+                  data-copy-text="${escapeHtml(copyPayload)}"
+                  data-term="${escapeHtml(entry.term)}"
+                  class="copy-btn w-full sm:w-auto min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-editorial-navy text-editorial-ink hover:text-white border border-slate-200 hover:border-editorial-navy text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  title="用語とページ番号をコピー"
+                >
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>ノート用にコピー</span>
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const textToCopy = btn.getAttribute('data-copy-text') || '';
+          const termName = btn.getAttribute('data-term') || '';
+          copyToClipboard(textToCopy);
+          if (termName) {
+            saveHistoryTerm(termName);
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. クリップボードコピー＆トースト通知
+    // =========================================================================
+    function copyToClipboard(text) {
+      if (!text) return;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast(`コピー: ${text}`))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`コピー: ${text}`);
+      } catch (err) {
+        showToast('コピーに失敗しました');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 8. 入力・リセット制御と初期化
+    // =========================================================================
+    function updateClearButton() {
+      const btn = document.getElementById('btn-clear-search');
+      if (state.query.length > 0) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function resetAllFilters() {
+      state.query = '';
+      state.selectedGroup = 'すべて';
+      state.selectedTopic = null;
+      const input = document.getElementById('search-input');
+      input.value = '';
+      updateClearButton();
+      renderKanaPills();
+      renderTopicChips();
+      renderResults();
+    }
+
+    let historyDebounceTimer = null;
+    function scheduleHistorySave(value) {
+      if (historyDebounceTimer) clearTimeout(historyDebounceTimer);
+      const trimmed = value.trim();
+      if (trimmed.length >= 2) {
+        historyDebounceTimer = setTimeout(() => {
+          saveHistoryTerm(trimmed);
+        }, 900);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadHistory();
+      renderHistory();
+      renderKanaPills();
+      renderTopicChips();
+      renderResults();
+
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('btn-clear-search');
+      const resetAllBtn = document.getElementById('btn-reset-all');
+      const clearHistoryBtn = document.getElementById('btn-clear-history');
+
+      searchInput.addEventListener('input', (e) => {
+        state.query = e.target.value;
+        updateClearButton();
+        renderResults();
+        scheduleHistorySave(state.query);
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && state.query.trim()) {
+          saveHistoryTerm(state.query.trim());
+        }
+      });
+
+      clearBtn.addEventListener('click', () => {
+        state.query = '';
+        searchInput.value = '';
+        updateClearButton();
+        renderResults();
+        searchInput.focus();
+      });
+
+      resetAllBtn.addEventListener('click', resetAllFilters);
+      clearHistoryBtn.addEventListener('click', clearHistory);
+    });
+  </script>
+</body>
+</html>
